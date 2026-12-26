@@ -54,11 +54,11 @@
   </details>
 </section>
 <div class="prose">
-{% if m.name or m.contact or m.bio %}
+{% if m.name or m.contact or m.email or m.bio %}
 <h2 id="who">Who runs this</h2>
 {% if m.name %}<p><b>{{ m.name }}</b></p>{% endif %}
 {% if m.bio %}<p>{{ m.bio }}</p>{% endif %}
-{% if m.contact %}<p>Contact: {{ contact_link(m) }}</p>{% endif %}
+{% if m.contact or m.email %}<p>Contact: {% if m.contact %}{{ contact_link(m) }}{% endif %}{% if m.contact and m.email %} · {% endif %}{% if m.email %}<a href="mailto:{{ m.email }}">{{ m.email }}</a>{% endif %}</p>{% endif %}
 {% endif %}
 
 

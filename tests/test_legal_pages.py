@@ -26,6 +26,19 @@ def _text(html: str) -> str:
     return " ".join(re.sub(r"<[^>]+>", " ", html).split())
 
 
+def test_about_shows_an_optional_email_beside_the_contact(client, monkeypatch):
+    from dataclasses import replace
+
+    from openseti import config
+    base = replace(config.settings, maintainer_contact="https://example.org", maintainer_email="")
+    monkeypatch.setattr(config, "settings", base)
+    assert "mailto:" not in client.get("/about").text
+    monkeypatch.setattr(config, "settings", replace(base, maintainer_email="maint@example.org"))
+    page = client.get("/about").text
+    assert '<a href="mailto:maint@example.org">maint@example.org</a>' in page
+    assert "Contact: https://example.org · maint@example.org" in _text(page)
+
+
 def test_safety_page(client):
     r = client.get("/safety")
     assert r.status_code == 200

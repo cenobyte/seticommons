@@ -1722,7 +1722,7 @@ def _contact_href(contact: str) -> str:
 def _maintainer() -> dict:
     s = config.settings
     return {"name": s.maintainer_name, "contact": s.maintainer_contact, "bio": s.maintainer_bio,
-            "href": _contact_href(s.maintainer_contact),
+            "href": _contact_href(s.maintainer_contact), "email": s.maintainer_email,
             "who": s.maintainer_name or "the maintainers"}
 
 

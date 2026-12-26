@@ -1,5 +1,9 @@
 # SETI Commons changelog
 
+## v3.4.1 (26 December 2026)
+
+- Show an optional maintainer email beside the contact link on the About page (`OPENSETI_MAINTAINER_EMAIL`).
+
 ## v3.4.0 (25 December 2026)
 
 - Check submission identity on trusted main during archive runs. First-time contributors can submit a research JSON file without a separate fork workflow approval.

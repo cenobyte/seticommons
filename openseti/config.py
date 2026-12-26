@@ -113,6 +113,8 @@ class Settings:
     # fields are left out and the pages say "the maintainers". Contact is an email address or a URL.
     maintainer_name: str = field(default_factory=lambda: os.environ.get("OPENSETI_MAINTAINER_NAME", "").strip())
     maintainer_contact: str = field(default_factory=lambda: os.environ.get("OPENSETI_MAINTAINER_CONTACT", "").strip())
+    # An email address shown beside the contact on /about.
+    maintainer_email: str = field(default_factory=lambda: os.environ.get("OPENSETI_MAINTAINER_EMAIL", "").strip())
     maintainer_bio: str = field(default_factory=lambda: os.environ.get("OPENSETI_MAINTAINER_BIO", "").strip())
     # Contact line of /.well-known/security.txt (an email address or URL); defaults to the maintainer contact.
     security_contact: str = field(default_factory=lambda: (os.environ.get("OPENSETI_SECURITY_CONTACT", "").strip()
