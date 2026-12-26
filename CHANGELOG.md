@@ -1,5 +1,9 @@
 # SETI Commons changelog
 
+## v3.4.2 (26 December 2026)
+
+- Count and label a result that passed an independent review as accepted. Stored statuses, points and the API keep their existing values. Links to the earlier "reviewed" and "accepted" lists open the combined list.
+
 ## v3.4.1 (26 December 2026)
 
 - Show an optional maintainer email beside the contact link on the About page (`OPENSETI_MAINTAINER_EMAIL`).

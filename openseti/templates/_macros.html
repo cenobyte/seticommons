@@ -2,7 +2,7 @@
 {%- set cls = {'reviewed':'ok','reproduced':'ok','accepted':'ok','resolved':'ok','verified':'ok',
                'submitted':'acc','open':'acc','proposed':'warn','contested':'warn','revise':'warn','candidate':'warn',
                'rejected':'bad','not-reproduced':'bad','withdrawn':'','closed':''}.get(st, '') -%}
-<span class="pill {{ cls }}" title="{{ STATUS_TEXT.get(st, st) }}">{{ st }}</span>
+<span class="pill {{ cls }}" title="{{ STATUS_TEXT.get(st, st) }}">{{ 'accepted' if st == 'reviewed' else st }}</span>
 {%- endmacro %}
 
 {% macro area_pill(a) -%}

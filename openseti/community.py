@@ -18,10 +18,8 @@ PAGE_SIZE = 25
 FILTERS = {
     "all": "All",
     "submitted": "Awaiting checks",
-    "confirmed": "Passed checks",
-    "reviewed": "Reviewed",
+    "confirmed": "Accepted",   # a passed review is acceptance; the stored status keeps the kind of check
     "reproduced": "Re-run matched",
-    "accepted": "Accepted",
     "contested": "Disputed",
     "rejected": "Rejected",
     "withdrawn": "Withdrawn",
@@ -117,7 +115,7 @@ def notebook(db: Session, limit: int = 5) -> dict:
 
 def submissions(db: Session, *, view: str, n: int, contributor_id: int | None = None, path: str = "/activity") -> dict:
     """One bounded page of contribution cards. Never load bodies, reports or credentials."""
-    view = view if view in FILTERS else "all"
+    view = "confirmed" if view in ("reviewed", "accepted") else view if view in FILTERS else "all"
     stmt = _public(db, select(Contribution))
     if contributor_id is not None:
         stmt = stmt.where(Contribution.contributor_id == contributor_id)

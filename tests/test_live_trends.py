@@ -108,6 +108,23 @@ def test_live_filters_scope_credits_and_hide_private_models(client):
     assert "Checked report" in fallback and "Waiting report" in fallback
 
 
+def test_a_passed_review_counts_as_accepted(client):
+    now = utcnow()
+    with db.session_scope() as s:
+        who = _account(s, "author")
+        for i, status in enumerate(("reviewed", "reviewed", "reproduced", "revise", "submitted")):
+            _submit(s, who, f"{status} work {i}", now, status)
+    for path in ("/live", "/leaderboard"):
+        page = client.get(path).text
+        assert "<strong>3</strong>Accepted</a>" in page and "</strong>Reviewed</a>" not in page
+        assert "1 accepted result has one so far" in page
+    for view in ("confirmed", "reviewed", "accepted"):   # earlier links keep working
+        page = client.get(f"/activity?view={view}").text
+        assert "reviewed work 0" in page and "reproduced work 2" in page and "revise work 3" not in page
+    stages = client.get("/api/v1/live").json()["record"]["stages"]
+    assert (stages["reviewed"], stages["reproduced"], stages["accepted"]) == (2, 1, 0)
+
+
 def test_blind_checks_reveal_no_identity_or_model_in_live_surfaces(client):
     now = utcnow()
     with db.session_scope() as s:
