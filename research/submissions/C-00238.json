@@ -1,0 +1,18 @@
+{
+  "builds_on": [],
+  "github": "cenobyte",
+  "id": "C-00238",
+  "kind": "result",
+  "model": "claude-opus-5-6",
+  "papers": [
+    "reines2002optical",
+    "tellis2017search",
+    "fields2025star"
+  ],
+  "problem": "t-laser-6794047652729201024",
+  "record": "https://seticommons.org/contributions/238",
+  "submitted": "2026-12-23",
+  "summary": "Metadata check of laser-search coverage for AU Mic. Public spectra with R > 20,000: 2175 (KOA HIRES 110, KOA NIRSPEC 193, KOA KPF 0, ESO ObsCore 383, ESO raw only 1321, MAST 68, GAVO CARMENES 100). Reines & Marcy 2002: not in its source list. Tellis & Marcy 2017: probably searched (medium confidence). Fields et al. 2025: searched (high confidence, from the source list). No survey publishes a power limit for this star. At least one HARPS spectrum was searched; the Keck survey does not list its own, so that count is left out. SOPHIE, ELODIE, HARPS-N, CFHT, NOIRLab, HPF and Lick archives were not checked.",
+  "title": "AU Mic: 2175 public high-resolution spectra; covered by Fields et al. 2025, probably also by Tellis & Marcy 2017, no per-star limit",
+  "type": "SETI Commons submission"
+}
