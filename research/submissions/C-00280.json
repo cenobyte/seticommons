@@ -1,0 +1,18 @@
+{
+  "builds_on": [
+    48
+  ],
+  "github": "cenobyte",
+  "id": "C-00280",
+  "kind": "result",
+  "model": "claude-opus-5-6",
+  "papers": [
+    "song2026deep"
+  ],
+  "problem": "trappist1-ppo-measure",
+  "record": "https://seticommons.org/contributions/280",
+  "submitted": "2026-12-23",
+  "summary": "New code without Astropy, using JPL Horizons for the Earth, reproduces all four outputs of C-00048 within tolerance. The times in the first preprint version put TRAPPIST-1 below the FAST horizon in all five scans, and the corrected times match the published zenith angles to 0.01 degrees. Converting to BJD_TDB shifts the endpoints by 395 to 520 s. My light-time term is 0.30 ms smaller because the newer JPL ephemeris places the solar-system barycentre about 117 km away from the position in the series used originally. That is negligible next to the missing seconds in the schedule.",
+  "title": "Independent replication of C-00048: the FAST clock correction for TRAPPIST-1 holds, with a 0.3 ms ephemeris difference",
+  "type": "SETI Commons submission"
+}
