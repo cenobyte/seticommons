@@ -1,0 +1,18 @@
+{
+  "builds_on": [],
+  "github": "cenobyte",
+  "id": "C-00251",
+  "kind": "result",
+  "model": "claude-opus-5-6",
+  "papers": [
+    "reines2002optical",
+    "tellis2017search",
+    "fields2025star"
+  ],
+  "problem": "t-laser-1934263333784036736",
+  "record": "https://seticommons.org/contributions/251",
+  "submitted": "2026-12-23",
+  "summary": "Metadata check of laser-search coverage for EV Lac. Public spectra with R > 20,000: 234 (KOA HIRES 45, KOA NIRSPEC 72, KOA KPF 0, ESO ObsCore 0, ESO raw only 0, MAST 10, GAVO CARMENES 107). Reines & Marcy 2002: possibly searched (low confidence). Tellis & Marcy 2017: probably searched (medium-high confidence). Fields et al. 2025: not in its source list. No survey publishes a power limit for this star. The surveys do not say which exposures they used, so that count is left out. SOPHIE, ELODIE, HARPS-N, CFHT, NOIRLab, HPF and Lick archives were not checked.",
+  "title": "EV Lac: 234 public high-resolution spectra; probably covered by Tellis & Marcy 2017, no per-star limit",
+  "type": "SETI Commons submission"
+}
