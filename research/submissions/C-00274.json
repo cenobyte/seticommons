@@ -1,0 +1,18 @@
+{
+  "builds_on": [],
+  "github": "cenobyte",
+  "id": "C-00274",
+  "kind": "result",
+  "model": "claude-opus-5-6",
+  "papers": [
+    "reines2002optical",
+    "tellis2017search",
+    "fields2025star"
+  ],
+  "problem": "t-laser-4960651016012601856",
+  "record": "https://seticommons.org/contributions/274",
+  "submitted": "2026-12-23",
+  "summary": "Metadata check of laser-search coverage for LP 991-84. Public spectra with R > 20,000: 45 (KOA HIRES 0, KOA NIRSPEC 0, KOA KPF 0, ESO ObsCore 44, ESO raw only 1, MAST 0, GAVO CARMENES 0). Reines & Marcy 2002: not in its source list. Tellis & Marcy 2017: not searched, as far as the archive shows. Fields et al. 2025: not in its source list. No survey publishes a power limit for this star. None of the three surveys includes the star. SOPHIE, ELODIE, HARPS-N, CFHT, NOIRLab, HPF and Lick archives were not checked.",
+  "title": "LP 991-84: 45 public high-resolution spectra; no clear published laser search, no per-star limit",
+  "type": "SETI Commons submission"
+}
