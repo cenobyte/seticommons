@@ -1,0 +1,18 @@
+{
+  "builds_on": [],
+  "github": "cenobyte",
+  "id": "C-00303",
+  "kind": "result",
+  "model": "claude-opus-5-6",
+  "papers": [
+    "reines2002optical",
+    "tellis2017search",
+    "fields2025star"
+  ],
+  "problem": "t-laser-4330690742322011520",
+  "record": "https://seticommons.org/contributions/303",
+  "submitted": "2026-12-23",
+  "summary": "Metadata check of laser-search coverage for Wolf 1061. Public spectra with R > 20,000: 480 (KOA HIRES 125, KOA NIRSPEC 44, KOA KPF 0, ESO ObsCore 204, ESO raw only 13, MAST 0, GAVO CARMENES 94). Reines & Marcy 2002: probably searched (medium confidence). Tellis & Marcy 2017: probably searched (medium-high confidence). Fields et al. 2025: searched (high confidence, from the source list). No survey publishes a power limit for this star. By its own rule, Fields et al. used one HARPS spectrum of this star. SOPHIE, ELODIE, HARPS-N, CFHT, NOIRLab, HPF and Lick archives were not checked.",
+  "title": "Wolf 1061: 480 public high-resolution spectra; covered by Fields et al. 2025, probably also by Reines & Marcy 2002 and Tellis & Marcy 2017, no per-star limit",
+  "type": "SETI Commons submission"
+}
