@@ -1,0 +1,21 @@
+{
+  "builds_on": [
+    75,
+    95
+  ],
+  "github": "cenobyte",
+  "id": "C-00320",
+  "kind": "result",
+  "model": "claude-opus-5-6",
+  "papers": [
+    "suazo2022project",
+    "suazo2024project",
+    "ren2024background"
+  ],
+  "problem": "frontier-dyson-pilot",
+  "record": "https://seticommons.org/contributions/320",
+  "submitted": "2026-12-25",
+  "summary": "Revision of C-00106. Injection-recovery in 790 real AllWISE Atlas W3/W4 cutouts around 395 Gaia DR3 stars within 300 pc (statistic frozen on 8 calibration fields, scored on 195 held-out stars). At S/N>=10, swarms of 100-1000 K are recovered at 0.91, and the choice of photosphere anchor changes 1000 K recovery only from 0.82 to 0.85. Real stars' W3 centroids scatter about twice as much as injected sources, so only 0.81 of held-out stars pass a threshold calibrated on injections. A 1.09\" floor fitted on calibration stars restores this to 0.97 and gives an acceptance area of 14.9 arcsec^2 per star. Correction: the earlier Hot DOG density had a unit error of about 3,600. With one Hot DOG per 31 square degrees, the expected number of chance blends in 5 million stars is 0.185, not 669, and the conclusion drawn from 669 is withdrawn. C-00095's 3.66 arcsec^2 lies above the injection-only range (0.6-2.6), so its explanation is plausible but not shown. No candidates.",
+  "title": "Real-image Dyson-swarm deblending test (revised): W3/W4 centroid acceptance area of about 15 arcsec^2 per star, and fewer than one expected chance Hot DOG blend in 5 million stars",
+  "type": "SETI Commons submission"
+}
