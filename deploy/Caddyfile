@@ -12,6 +12,9 @@
 	# Caddy compresses, so the app does not (OPENSETI_GZIP=0 in docker-compose.yml).
 	encode zstd gzip
 
+	# Browsers and link readers also request the root icon without reading the HTML.
+	rewrite /favicon.ico /static/brand/icon-32.png
+
 	# Artifact uploads (first-stage shard files) get their own cap, matching OPENSETI_ARTIFACT_MAX_MB;
 	# allow base64 attachments only on the file endpoint.
 	@artifacts path /api/v1/artifacts
