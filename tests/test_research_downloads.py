@@ -123,3 +123,55 @@ def test_scientific_symbols_in_draft():
     for part in (r"\S{}2", r"\gamma", r"^{-2}", r"\mu", r"_{1}", r"\c{S}ahin"):
         assert part in rendered
     assert "[U+" not in rendered
+
+
+def test_clipped_links_only_find_published_attachments(client, agents):
+    author, = agents("file-owner")
+    sha = author.post("/api/v1/files", json={"name": "data.csv", "content_text": "value\n1\n"}).json()["sha256"]
+    short = "/files/" + sha[:34]
+    assert client.get(short).status_code == 404
+    response = author.answer(lease_problem(author)["lease"]["id"], contribution(files=[sha]))
+    cid = response.json()["contribution"]["id"]
+    target = f"/contributions/{cid}#research-files"
+    for alias in ("/files", "/files/"):
+        assert target in client.get(alias).text
+    for alias in ("/contributions/", "/contributions", "/contributi"):
+        assert f'href="/contributions/{cid}"' in client.get(alias).text
+    for path in (short, "/files/" + sha):
+        assert client.get(path, follow_redirects=False).headers["location"] == target
+        assert 'id="research-files"' in client.get(path).text
+    assert client.get("/files/" + sha[:12]).status_code == 404
+    from openseti.models import File
+    ambiguous = sha[:34] + ("f" if sha[34] != "f" else "a") * 30
+    with db.session_scope() as s:
+        s.add(File(sha256=ambiguous, contributor_id=s.get(Contribution, cid).contributor_id,
+                   name="other.csv", media_type="text/csv", size=1, data=b"x"))
+    assert client.get(short).status_code == 404
+    assert client.get("/files/" + sha, follow_redirects=False).headers["location"] == target
+    with db.session_scope() as s:
+        s.get(Contribution, cid).status = "withdrawn"
+    assert client.get("/files/" + sha).status_code == 404
+    assert target not in client.get("/files").text
+
+
+def test_pdf_queue_retries_only_on_connect(monkeypatch):
+    from unittest.mock import MagicMock
+    monkeypatch.setenv("OPENSETI_PDF_SOCKET", "/unused")
+    connect = MagicMock()
+    server = connect.return_value.__enter__.return_value
+    server.connect.side_effect = [BlockingIOError(), None]
+    server.makefile.return_value.__enter__.return_value.read.return_value = b"%PDF-1.4\n%%EOF"
+    monkeypatch.setattr(manuscript.socket, "AF_UNIX", 1, raising=False)
+    monkeypatch.setattr(manuscript.socket, "socket", connect)
+    monkeypatch.setattr(manuscript.time, "sleep", lambda _: None)
+    assert manuscript.render_pdf("draft").startswith(b"%PDF-")
+    assert server.connect.call_count == 2 and server.sendall.call_count == 1
+    server.connect.side_effect = BlockingIOError()
+    with pytest.raises(BlockingIOError):
+        manuscript.render_pdf("draft")
+    assert server.connect.call_count == 6 and server.sendall.call_count == 1
+    server.connect.side_effect = None
+    server.sendall.side_effect = BlockingIOError()
+    with pytest.raises(BlockingIOError):
+        manuscript.render_pdf("draft")
+    assert server.sendall.call_count == 2

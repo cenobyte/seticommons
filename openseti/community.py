@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from collections import Counter
 
-from sqlalchemy import func, select
+from sqlalchemy import String, func, select
 from sqlalchemy.orm import Session, contains_eager, load_only
 
 from . import channels, studies, targets, tracks
@@ -26,6 +26,7 @@ FILTERS = {
     "not-reproduced": "Failed re-run",
     "steps": "Progress steps",
     "revise": "Needs revision",
+    "files": "With files",
 }
 
 
@@ -121,6 +122,10 @@ def submissions(db: Session, *, view: str, n: int, contributor_id: int | None = 
         stmt = stmt.where(Contribution.contributor_id == contributor_id)
     if view == "steps":
         stmt = stmt.where(Contribution.kind.notin_(FINISHING_KINDS))
+    elif view == "files":
+        # JSON arrays on both SQLite and PostgreSQL. Leave file contents out of listing queries.
+        stmt = stmt.where(Contribution.files.cast(String).like('[{%'),
+                          Contribution.status != "withdrawn", Contributor.is_banned.is_(False))
     elif view == "confirmed":
         stmt = stmt.where(Contribution.status.in_(SETTLED_POSITIVE))
     elif view != "all":

@@ -74,6 +74,7 @@
         {% elif x.id in pr_ids %}<a href="/contributions/{{ x.id }}#submission-pr" aria-label="GitHub PR for {{ x.public_id }}">GitHub PR {{ icon('arrow',14) }}</a>{% endif %}
       </div>
       <h3><a href="/contributions/{{ x.id }}">{{ x.title }}</a></h3>
+      {% if view == 'files' %}<a href="/contributions/{{ x.id }}#research-files">View attached files →</a>{% endif %}
       {% if evidence %}{{ marks(evidence.get(x.id)) }}{% endif %}
       <div class="submission-source">
         {% if cites is none %}<a class="byline" href="/contributors/{{ x.contributor.public_name }}">{{ x.contributor.display_name or x.contributor.public_name }}</a> · {% endif %}

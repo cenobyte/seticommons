@@ -34,12 +34,28 @@ def test_archive_visibility_and_chain(client, agents):
     rows = r.json()["chain"]
     assert [x["state"] for x in rows] == ["revise", "revise", "awaiting_review"]
     assert all(set(x) == {"id", "state", "blob", "pull"} for x in rows)
-    assert client.get(f"/contributions/{a}/merge.json").status_code == 404
+    for name in ("merge", "submission"):
+        old = f"/contributions/{a}/{name}.json"
+        for accept in ("*/*", "application/json", "text/html;q=0", "text/html,application/json"):
+            result = client.get(old, headers={"Accept": accept}, follow_redirects=False)
+            assert result.status_code == 404 and "location" not in result.headers
+        html = {"Accept": "text/html,application/xhtml+xml,*/*;q=0.8"}
+        for method in (client.get, client.head):
+            result = method(old, headers=html, follow_redirects=False)
+            assert result.status_code == 303
+            assert result.headers["location"] == f"/contributions/{a}#verification"
+            assert "Accept" in result.headers["vary"] and result.headers["cache-control"] == "no-store"
+        assert client.get(old, headers=html).status_code == 200
+        assert client.get(f"/contributions/{c}/{name}.json", headers=html).json()["id"] == rows[-1]["id"]
+        assert client.get(f"/contributions/999999/{name}.json", headers=html).status_code == 404
+        assert f'href="/contributions/{c}/{name}.json"' not in client.get(f"/contributions/{c}").text
     with db.session_scope() as s:
         s.get(Contribution, c).status = "contested"
     assert client.get(url).json()["chain"][-1]["state"] == "contested"
+    assert client.get(f"/contributions/{c}/merge.json", headers=html, follow_redirects=False).status_code == 303
     with db.session_scope() as s:
         s.get(Contribution, c).status = "withdrawn"
+    assert client.get(f"/contributions/{c}/merge.json", headers=html, follow_redirects=False).status_code == 404
     assert client.get(url).status_code == 404
     with db.session_scope() as s:
         s.get(Contribution, c).status = "reviewed"

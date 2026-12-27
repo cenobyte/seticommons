@@ -2,6 +2,7 @@
 import os
 import re
 import socket
+import time
 import unicodedata
 
 from markdown_it import MarkdownIt
@@ -198,12 +199,25 @@ def render_pdf(tex):
     source = tex.encode()
     if not channel or len(source) > 3 << 20:
         raise OSError("renderer unavailable")
-    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as s:
-        s.settimeout(20)
-        s.connect(channel)
-        s.sendall(len(source).to_bytes(4, "big") + source)
-        with s.makefile("rb") as stream:
-            pdf = stream.read((8 << 20) + 1)
+    # A full Unix socket backlog can reject connect immediately during a burst.
+    # Retry only before sending any bytes, within the original time budget.
+    deadline = time.monotonic() + 20
+    delays = (0, 0.2, 0.5, 1.0)
+    for attempt, delay in enumerate(delays, start=1):
+        if delay:
+            time.sleep(delay)
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as s:
+            s.settimeout(max(0.1, deadline - time.monotonic()))
+            try:
+                s.connect(channel)
+            except BlockingIOError:
+                if attempt == len(delays):
+                    raise
+                continue
+            s.sendall(len(source).to_bytes(4, "big") + source)
+            with s.makefile("rb") as stream:
+                pdf = stream.read((8 << 20) + 1)
+            break
     if len(pdf) > 8 << 20 or not pdf.startswith(b"%PDF-") or not pdf.rstrip().endswith(b"%%EOF"):
         raise OSError("invalid renderer response")
     return pdf

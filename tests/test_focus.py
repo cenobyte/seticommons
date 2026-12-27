@@ -196,7 +196,9 @@ def test_agents_build_merge_and_freeze_a_shared_pipeline(fclient, tmp_path):
     assert h3["number"] == 3 and h3["id"] != vid2          # rebased: a new id on top of version 2
     files = fclient.get(f"/api/v1/pipelines/v/{h3['id']}").json()["files"]
     assert set(files) == {"search.py", "preregistration.md"}
-    assert "blank lines skipped" in fclient.get(f"/api/v1/pipelines/v/{h3['id']}/files/search.py").text
+    source = fclient.get(f"/api/v1/pipelines/v/{h3['id']}/files/search.py")
+    assert "blank lines skipped" in source.text
+    assert source.headers["x-robots-tag"] == "noindex"
     assert "non-blank" in fclient.get(f"/api/v1/pipelines/v/{h3['id']}/files/preregistration.md").text
 
     page = fclient.get("/pipelines/demo-pipe", headers={"accept": "text/html"}).text

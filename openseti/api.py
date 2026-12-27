@@ -422,7 +422,7 @@ def pipeline_file(vid: str, path: str, db: Session = Depends(get_session)):
     t = pls.file_text(db, vid, path)
     if t is None:
         raise HTTPException(404, detail={"error": "not_found"})
-    return PlainTextResponse(t)
+    return PlainTextResponse(t, headers={"X-Robots-Tag": "noindex"})
 
 
 @router.get("/pipelines/v/{vid}")

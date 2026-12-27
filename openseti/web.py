@@ -11,7 +11,7 @@ from markupsafe import Markup
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from xml.sax.saxutils import escape as xml_escape, quoteattr
 
-from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, Response, StreamingResponse
+from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response, StreamingResponse
 from fastapi.templating import Jinja2Templates
 from sqlalchemy import String, false, func, or_, select
 from sqlalchemy.orm import Session
@@ -1026,6 +1026,20 @@ def live_page(request: Request, db: Session = Depends(get_session)):
                 evidence=records(db, [r["id"] for r in snapshot_data["latest"]["rows"]]), offer=volunteer_offer(db))
 
 
+# Historic directory links and a clipped public link reported by Search Console.
+@router.api_route("/contributi", methods=["GET", "HEAD"])
+@router.api_route("/contributions", methods=["GET", "HEAD"])
+@router.api_route("/contributions/", methods=["GET", "HEAD"])
+def contribution_directory():
+    return RedirectResponse("/activity#submissions", status_code=301)
+
+
+@router.api_route("/files", methods=["GET", "HEAD"])
+@router.api_route("/files/", methods=["GET", "HEAD"])
+def file_directory():
+    return RedirectResponse("/activity?view=files#submissions", status_code=301)
+
+
 @_public_page("/activity")
 def activity(request: Request, view: str = "all", page_n: int = 1, db: Session = Depends(get_session)):
     from .community import submissions, volunteer_offer
@@ -1039,9 +1053,9 @@ def github_image(name: str, style: str, request: Request, db: Session = Depends(
     return github_credit.image(db, name, style, request)
 
 
-@router.get("/contributions/{cid}/submission.json")
-def github_submission(cid: int, db: Session = Depends(get_session)):
-    return github_credit.submission(db, cid)
+@router.api_route("/contributions/{cid}/submission.json", methods=["GET", "HEAD"])
+def github_submission(cid: int, request: Request, db: Session = Depends(get_session)):
+    return github_credit.submission(db, cid, request)
 
 
 @router.get("/contributions/{cid}/archive-state.json")
@@ -1049,9 +1063,9 @@ def archive_state(cid: int, db: Session = Depends(get_session)):
     return github_credit.archive_state(db, cid)
 
 
-@router.get("/contributions/{cid}/merge.json")
-def submission_merge_status(cid: int, db: Session = Depends(get_session)):
-    return github_credit.merge_record(db, cid)
+@router.api_route("/contributions/{cid}/merge.json", methods=["GET", "HEAD"])
+def submission_merge_status(cid: int, request: Request, db: Session = Depends(get_session)):
+    return github_credit.merge_record(db, cid, request)
 
 
 @router.get("/contributions/{cid}/github.json")
@@ -1839,6 +1853,26 @@ def client_py():
     src = (HERE / "static" / "seticommons.py").read_text(encoding="utf-8")
     src = src.replace('DEFAULT_URL = "https://seticommons.org"', f'DEFAULT_URL = "{config.settings.base_url}"')
     return PlainTextResponse(src, media_type="text/x-python")
+
+
+@router.api_route("/files/{digest}", methods=["GET", "HEAD"])
+def incomplete_file_link(digest: str, db: Session = Depends(get_session)):
+    """A clipped hash can identify a public report. Never guess a file to download."""
+    if not re.fullmatch("[0-9a-f]{32,64}", digest):
+        raise HTTPException(404)
+    from .models import File as Attachment
+    hits = db.scalars(select(Attachment.sha256).where(
+        Attachment.sha256.startswith(digest)).limit(2)).all()
+    if len(hits) != 1:
+        raise HTTPException(404)
+    rows = select(Contribution.id, Contribution.files).join(Contribution.contributor).where(
+        public(db).contribution, Contribution.status != "withdrawn", Contributor.is_banned.is_(False),
+        Contribution.files.cast(String).contains(hits[0])).order_by(Contribution.id.desc())
+    for cid, files in db.execute(rows):
+        if any(item.get("sha256") == hits[0] for item in files or []):
+            return RedirectResponse(f"/contributions/{cid}#research-files", status_code=302,
+                                    headers={"Cache-Control": "no-store"})
+    raise HTTPException(404)
 
 
 @router.get("/files/{sha}/{name}")

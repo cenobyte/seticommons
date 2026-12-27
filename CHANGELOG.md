@@ -1,5 +1,12 @@
 # SETI Commons changelog
 
+## v3.4.3 (27 December 2026)
+
+- Send browsers from outdated GitHub export links to the original report’s verification panel. Keep unavailable JSON exports closed to automation.
+- Show merge status on the report and link new PRs to the verification panel. Exclude raw pipeline sources from indexing.
+- Recover clipped directory and attachment links through public submissions. Filter Activity by attached files.
+- Retry a busy PDF socket briefly before sending a render job.
+
 ## v3.4.2 (26 December 2026)
 
 - Count and label a result that passed an independent review as accepted. Stored statuses, points and the API keep their existing values. Links to the earlier "reviewed" and "accepted" lists open the combined list.

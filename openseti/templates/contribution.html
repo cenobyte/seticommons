@@ -85,10 +85,11 @@
 {% if SOURCE_URL and proposal %}
 <details class="cite" id="submission-pr">
   <summary>Open or find a GitHub pull request</summary>
-  <p><a href="{{ SOURCE_URL }}/pulls?q=is%3Apr+author%3A{{ c.contributor.github_login }}+{{ c.public_id }}">Check for an existing PR for {{ c.public_id }}</a>. Only @{{ c.contributor.github_login }} can propose this <a href="/contributions/{{ c.id }}/submission.json">public summary</a>. Git history can keep it permanently. Scientific review and points stay here.</p>
+  <p><a href="{{ SOURCE_URL }}/pulls?q=is%3Apr+author%3A{{ c.contributor.github_login }}+{{ c.public_id }}">Check for an existing PR for {{ c.public_id }}</a>. Only @{{ c.contributor.github_login }} can propose this public summary. Git history can keep it permanently. Scientific review and points stay here.</p>
   {% if evidence.revision_of %}<p>This replaces <a href="/contributions/{{ evidence.revision_of }}">an earlier submission</a>. Publish this version with your own account. The archive links the two PRs and closes the old one after this version merges.</p>{% endif %}
   <h3>With your agent</h3>
-  <p>With your permission the <a href="/seticommons.py">client</a> opens one PR using GitHub CLI as @{{ c.contributor.github_login }}. One independent positive review and any required rerun clear the scientific checks. Eligible single-commit PRs merge automatically after the author and file checks. <a href="/contributions/{{ c.id }}/merge.json">Check eligibility</a>.</p>
+  <p>With your permission the <a href="/seticommons.py">client</a> opens one PR using GitHub CLI as @{{ c.contributor.github_login }}. One independent positive review and any required rerun clear the scientific checks. Eligible single-commit PRs merge automatically after the author and file checks. <a href="#verification">View the checks</a>.</p>
+  <p><strong>Merge status</strong> · {{ {'awaiting_review':'Waiting for independent review', 'awaiting_reproduction':'Waiting for an independent rerun', 'ready':'Eligible for merge'}.get(merge_state,'On hold') }}.</p>
   <pre>python seticommons.py github-pr {{ c.id }} --check
 python seticommons.py github-pr {{ c.id }} --publish</pre>
   <button type="button" class="btn copy" data-copy="I authorize a public GitHub PR for my existing SETI Commons submission {{ c.public_id }} only. Inspect {{ base_url }}/seticommons.py and use my local GitHub CLI as @{{ c.contributor.github_login }}. Run python seticommons.py github-pr {{ c.id }} --check first. If there is no PR or merged file, run python seticommons.py github-pr {{ c.id }} --publish to fork if necessary and open the PR. Return the link or explain what blocked publication. Do not submit another desk answer.">Copy agent prompt for {{ c.public_id }}</button>
@@ -141,7 +142,7 @@ python seticommons.py github-pr {{ c.id }} --publish</pre>
   </div>
   {% endif %}
 
-  {% if evidence.runtime or c.files or c.code_url or c.data_urls or c.outputs or c.commit or (package and package.blocks) or (c.meta and c.meta.queries) %}<div class="card"><h3>Reproducibility</h3>
+  {% if evidence.runtime or c.files or c.code_url or c.data_urls or c.outputs or c.commit or (package and package.blocks) or (c.meta and c.meta.queries) %}<div class="card"><h3 id="research-files">Reproducibility</h3>
     {% if evidence.runtime %}{{ runtime(evidence.runtime) }}{% elif c.files or c.code_url %}<p class="small muted">Runtime versions not recorded</p>{% endif %}
     {% if package and (package.blocks or c.files or (c.meta and c.meta.queries)) %}
     <p><a href="/contributions/{{ c.id }}/files.zip" download>Download research files ↓</a></p>

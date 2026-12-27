@@ -4,6 +4,7 @@ import json
 import re
 
 from fastapi import HTTPException, Request, Response
+from fastapi.responses import RedirectResponse
 from sqlalchemy import func, select
 
 from . import community, config
@@ -73,12 +74,44 @@ def submission_json(c):
     return json.dumps(data, indent=2, sort_keys=True) + "\n"
 
 
-def submission(db, cid):
-    c = db.get(Contribution, cid)
-    if not c or public(db).hides(c) or not can_submit(c):
-        raise HTTPException(404)
-    return Response(submission_json(c), media_type="application/json",
-                    headers={"Cache-Control": "no-store", "X-Robots-Tag": "noindex"})
+def _export(db, cid, request, *, gate):
+    """Old PR links remain useful to readers. Never substitute another version's bytes."""
+    c = db.scalar(select(Contribution).where(Contribution.id == cid, public(db).contribution))
+    headers = {"Cache-Control": "no-store", "X-Robots-Tag": "noindex", "Vary": "Accept"}
+    if not can_submit(c):
+        # Only a browser navigation to a public, linked revision can fall back to HTML.
+        # CLI clients and the merge worker must fail closed on stale exports.
+        if (c and c.status in {"revise", "contested"} and linked(c.contributor)
+                and _wants_html(request)):
+            return RedirectResponse(f"/contributions/{c.id}#verification", status_code=303,
+                                    headers={"Cache-Control": "no-store", "Vary": "Accept"})
+        raise HTTPException(404, headers=headers)
+    body = submission_json(c)
+    if gate:
+        body = json.dumps({"id": c.public_id, "github": c.contributor.github_login,
+                           "state": merge_state(db, c),
+                           "sha256": hashlib.sha256(body.encode()).hexdigest()})
+    return Response(body, media_type="application/json", headers=headers)
+
+
+def _wants_html(request):
+    if request is None:
+        return False
+    accept = request.headers.get("accept", "").lower()
+    if "application/json" in accept:
+        return False
+    for item in accept.split(","):
+        media, *params = item.strip().split(";")
+        if media.strip() == "text/html":
+            try:
+                return all(float(p.strip()[2:]) > 0 for p in params if p.strip().startswith("q="))
+            except ValueError:
+                return False
+    return False
+
+
+def submission(db, cid, request=None):
+    return _export(db, cid, request, gate=False)
 
 
 def merge_state(db, c):
@@ -131,15 +164,8 @@ def archive_state(db, cid):
                     media_type="application/json", headers={"Cache-Control": "no-store", "X-Robots-Tag": "noindex"})
 
 
-def merge_record(db, cid):
-    c = db.scalar(select(Contribution).where(Contribution.id == cid, public(db).contribution))
-    if not can_submit(c):
-        raise HTTPException(404)
-    data = {"id": c.public_id, "github": c.contributor.github_login,
-            "state": merge_state(db, c),
-            "sha256": hashlib.sha256(submission_json(c).encode()).hexdigest()}
-    return Response(json.dumps(data), media_type="application/json",
-                    headers={"Cache-Control": "no-store", "X-Robots-Tag": "noindex"})
+def merge_record(db, cid, request=None):
+    return _export(db, cid, request, gate=True)
 
 
 def record(db, cid):
